@@ -6,12 +6,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/AddToCart";
+import { Faq } from "@/components/Faq";
 import { ProductCard } from "@/components/ProductCard";
 import { InfoTabs, type InfoTab } from "@/components/InfoTabs";
 import { BreadcrumbJsonLd, ProductJsonLd } from "@/components/JsonLd";
 import { getCatalog, indexBySlug } from "@/lib/catalog";
-import { PRODUCT_NOTES, variantsFor } from "@/lib/editorial";
-import { needPageFor } from "@/lib/landing";
+import { PRODUCT_NOTES, variantsFor, whatsappUrl } from "@/lib/editorial";
+import { GIFT_PAGE, needPageFor } from "@/lib/landing";
 import {
   CATEGORY_LABELS,
   SOAP_CATEGORIES,
@@ -70,7 +71,13 @@ export default async function ProductPage({ params }: Props) {
   const slug = slugify(product.name);
   const notes = PRODUCT_NOTES[slug];
   const seo = productSeo(product, slug);
+  // Página de aterrizaje relacionada: la de su tipo de piel o, en cestas y packs, la de regalos
   const needPage = needPageFor(slug);
+  const landing = needPage
+    ? { href: needPage.path, label: `Ver todos los ${needPage.linkText}` }
+    : product.category === "cestas"
+      ? { href: GIFT_PAGE.path, label: "Ver todas las cestas de jabones para regalar" }
+      : null;
   const bySlug = indexBySlug(products);
   const description = cleanDescription(product.description);
   const weight = formatWeight(product);
@@ -186,9 +193,9 @@ export default async function ProductPage({ params }: Props) {
                 </ul>
               )}
 
-              {needPage && (
-                <Link href={needPage.path} className="self-start font-bold text-honey-dark underline underline-offset-4">
-                  Ver todos los {needPage.linkText} →
+              {landing && (
+                <Link href={landing.href} className="self-start font-bold text-honey-dark underline underline-offset-4">
+                  {landing.label} →
                 </Link>
               )}
 
@@ -217,6 +224,14 @@ export default async function ProductPage({ params }: Props) {
               )}
 
               <AddToCart product={product} withQuantity className="max-w-md" />
+              <a
+                href={whatsappUrl(product.name, `¡Hola! Tengo una pregunta sobre ${product.name}.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="self-start font-bold text-honey-dark underline underline-offset-4"
+              >
+                ¿Dudas? Pregúntanos por WhatsApp
+              </a>
 
               <div className="rounded-[20px] bg-sand px-5 py-4 text-[15px] leading-relaxed flex flex-col gap-2">
                 <p>
@@ -252,6 +267,12 @@ export default async function ProductPage({ params }: Props) {
         </div>
 
         <InfoTabs tabs={tabs} />
+
+        {notes?.faqs && (
+          <section className="max-w-[900px] w-full">
+            <Faq faqs={notes.faqs} />
+          </section>
+        )}
 
         {/* Productos relacionados */}
         {related.length > 0 && (

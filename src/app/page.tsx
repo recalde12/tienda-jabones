@@ -60,6 +60,7 @@ export default async function HomePage() {
   const cheapest = panales.reduce<Product | null>((min, p) => (!min || Number(p.price) < Number(min.price) ? p : min), null);
 
   const cesta = bySlug.get("cesta-grande");
+  const cestaMediana = bySlug.get("cesta-mediana");
   const packDuo = bySlug.get("pack-duo");
   const piruleta = bySlug.get("piruleta-de-jabon");
 
@@ -218,6 +219,16 @@ export default async function HomePage() {
               </div>
             </Link>
           )}
+          <p className="basis-full flex flex-wrap gap-x-8 gap-y-2 text-[17px]">
+            {cestaMediana && (
+              <Link href={productPath(cestaMediana)} className="font-bold text-honey-dark underline underline-offset-4">
+                {cestaMediana.name}, con 10 jabones · {formatPrice(cestaMediana.price)}
+              </Link>
+            )}
+            <Link href={GIFT_PAGE.path} className="font-bold text-honey-dark underline underline-offset-4">
+              Ver todas las cestas y packs
+            </Link>
+          </p>
         </section>
       )}
 
@@ -242,6 +253,9 @@ export default async function HomePage() {
               </Link>
               <Link href="/bodas" className="inline-flex items-center justify-center min-h-[52px] px-8 rounded-full border-2 border-honey text-honey font-bold hover:bg-honey hover:text-espresso transition-colors">
                 Ver ideas
+              </Link>
+              <Link href="/comuniones" className="inline-flex items-center justify-center min-h-[52px] px-4 text-honey font-bold underline underline-offset-4 hover:text-cream transition-colors">
+                Detalles de comunión
               </Link>
             </div>
           </div>
@@ -292,12 +306,12 @@ export default async function HomePage() {
           </p>
           <ul className="flex flex-col gap-2 text-base">
             <li><strong>Horario:</strong> {openingHoursLines().join(" · ")}</li>
-            <li><strong>WhatsApp:</strong> <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="text-honey-dark underline underline-offset-4">{WHATSAPP_DISPLAY}</a></li>
+            <li><strong>WhatsApp:</strong> <a href={whatsappUrl("Inicio", "¡Hola! Tengo una pregunta sobre vuestros jabones.")} target="_blank" rel="noopener noreferrer" className="text-honey-dark underline underline-offset-4">{WHATSAPP_DISPLAY}</a></li>
             <li><strong>Email:</strong> <a href={`mailto:${siteConfig.business.email}`} className="text-honey-dark underline underline-offset-4 break-all">{siteConfig.business.email}</a></li>
           </ul>
           <div className="flex flex-wrap gap-3 pt-1">
             <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className={btnDark}>Cómo llegar</a>
-            <a href={whatsappUrl("¡Hola! Tengo una pregunta sobre vuestros jabones.")} target="_blank" rel="noopener noreferrer" className={btnOutline}>
+            <a href={whatsappUrl("Inicio", "¡Hola! Tengo una pregunta sobre vuestros jabones.")} target="_blank" rel="noopener noreferrer" className={btnOutline}>
               Escríbenos por WhatsApp
             </a>
           </div>

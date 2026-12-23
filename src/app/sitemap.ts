@@ -12,7 +12,7 @@ export const revalidate = 3600;
 
 // Fecha de la última revisión del contenido de las páginas fijas. Google solo hace caso de
 // lastmod si es fiable, así que no ponemos «hoy» en todas: actualízala al cambiar los textos.
-const CONTENT_UPDATED = new Date("2026-10-23");
+const CONTENT_UPDATED = new Date("2026-12-23");
 const LEGAL_UPDATED = new Date("2026-10-23");
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -30,6 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page(GIFT_PAGE.path, 0.9, "weekly"),
     ...NEED_PAGES.map((p) => page(p.path, 0.8, "monthly")),
     page("/bodas", 0.8, "monthly"),
+    page("/comuniones", 0.8, "monthly"),
     page("/devoluciones", 0.3, "yearly", LEGAL_UPDATED),
     page("/aviso-legal", 0.2, "yearly", LEGAL_UPDATED),
     page("/privacidad", 0.2, "yearly", LEGAL_UPDATED),

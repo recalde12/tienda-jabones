@@ -5,6 +5,7 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { createServerComponentClient } from "@supabase/auth-helpers-nextjs";
+import { withReviewedDescription } from "@/lib/descriptions";
 import { slugify, type Product } from "@/lib/products";
 
 export const getCatalog = cache(async (): Promise<Product[]> => {
@@ -12,7 +13,7 @@ export const getCatalog = cache(async (): Promise<Product[]> => {
   const supabase = createServerComponentClient({ cookies: () => cookieStore });
   const { data, error } = await supabase.from("products").select("*");
   if (error) throw new Error(`Error al cargar los productos: ${error.message}`);
-  return (data as Product[]) ?? [];
+  return ((data as Product[]) ?? []).map(withReviewedDescription);
 });
 
 /** Igual que getCatalog, pero si la BD falla devuelve [] (para páginas que deben cargar igualmente). */

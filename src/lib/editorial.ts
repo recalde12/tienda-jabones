@@ -14,6 +14,8 @@ export type ProductNotes = {
   idealFor: string[];
   /** Pestaña "Cómo usarlo" para productos que no son jabón (los jabones ya tienen la suya). */
   usage?: string;
+  /** Preguntas frecuentes de la ficha (se envían también a Google como datos estructurados). */
+  faqs?: { q: string; a: string }[];
 };
 
 const BALSAMO: ProductNotes = {
@@ -25,22 +27,22 @@ const BALSAMO: ProductNotes = {
 
 export const PRODUCT_NOTES: Record<string, ProductNotes> = {
   "jabon-artesanal-malaura": {
-    why: "Con leche de cabra rica en vitaminas. Creado para las pieles más sensibles: nutre sin irritar.",
-    ingredients: [{ name: "Leche de cabra", benefit: "Nutre y calma" }],
+    why: "Con leche de cabra. Un jabón suave, pensado para las pieles más sensibles.",
+    ingredients: [{ name: "Leche de cabra", benefit: "Suaviza" }],
     idealFor: ["Piel sensible"],
   },
   "jabon-caricia-de-seda": {
-    why: "Avena coloidal y miel pura. Suave, hidratante e ideal para calmar la piel.",
+    why: "Avena coloidal y miel pura. Suave, hidratante y agradable en la piel sensible.",
     ingredients: [
-      { name: "Avena coloidal", benefit: "Para calmar" },
+      { name: "Avena coloidal", benefit: "Para suavizar" },
       { name: "Miel pura", benefit: "Para hidratar" },
     ],
-    idealFor: ["Piel sensible", "Piel que necesita calma"],
+    idealFor: ["Piel sensible", "Piel seca"],
   },
   "jabon-de-elixir-verde": {
-    why: "Aloe vera: hidrata sin dejar sensación grasa y calma rojeces y brotes.",
-    ingredients: [{ name: "Aloe vera", benefit: "Hidrata y calma" }],
-    idealFor: ["Piel sensible", "Rojeces"],
+    why: "Aloe vera: limpia con suavidad e hidrata sin dejar sensación grasa.",
+    ingredients: [{ name: "Aloe vera", benefit: "Hidrata" }],
+    idealFor: ["Piel sensible"],
   },
   "jabon-amanecer-citrico": {
     why: "Aceite esencial de limón, astringente y purificante. Deja la piel limpia y fresca sin resecar.",
@@ -48,12 +50,12 @@ export const PRODUCT_NOTES: Record<string, ProductNotes> = {
     idealFor: ["Piel mixta o grasa"],
   },
   "jabon-flor-de-noche": {
-    why: "Carbón activo que limpia impurezas y cierra los poros, con aceite de coco para una suavidad extra.",
+    why: "Carbón activo que arrastra las impurezas, con aceite de coco para una suavidad extra.",
     ingredients: [
       { name: "Carbón activo", benefit: "Limpia impurezas" },
       { name: "Aceite de coco", benefit: "Suaviza" },
     ],
-    idealFor: ["Piel grasa", "Poros abiertos"],
+    idealFor: ["Piel grasa"],
   },
   "jabon-perla-oriental": {
     why: "Extracto de arroz: ilumina y unifica el tono de la piel.",
@@ -69,38 +71,82 @@ export const PRODUCT_NOTES: Record<string, ProductNotes> = {
     idealFor: ["Piel apagada"],
   },
   "jabon-chispa-vital": {
-    why: "Granos de café y aceite de naranja dulce: exfolia suavemente y ayuda a tonificar.",
+    why: "Granos de café y aceite de naranja dulce: exfolia suavemente y huele a desayuno de domingo.",
     ingredients: [
       { name: "Granos de café", benefit: "Exfolian" },
-      { name: "Aceite de naranja dulce", benefit: "Tonifica" },
+      { name: "Aceite de naranja dulce", benefit: "Perfuma" },
     ],
-    idealFor: ["Exfoliar", "Activar la piel"],
+    idealFor: ["Exfoliar"],
   },
   "jabon-flor-silvestre": {
-    why: "Aceite esencial de lavanda: calma cuerpo y mente al final del día.",
-    ingredients: [{ name: "Aceite esencial de lavanda", benefit: "Relaja" }],
+    why: "Aceite esencial de lavanda: un aroma clásico para la ducha del final del día.",
+    ingredients: [{ name: "Aceite esencial de lavanda", benefit: "Perfuma" }],
     idealFor: ["Relajarse"],
   },
   "jabon-jardin-secreto": {
-    why: "Rosa mosqueta y agua de rosas: revitaliza y ayuda a mantener la juventud natural de la piel.",
+    why: "Rosa mosqueta y agua de rosas: deja la piel suave y con un aroma delicado.",
     ingredients: [
-      { name: "Rosa mosqueta", benefit: "Revitaliza" },
+      { name: "Rosa mosqueta", benefit: "Cuida" },
       { name: "Agua de rosas", benefit: "Suaviza" },
     ],
-    idealFor: ["Antiedad"],
+    idealFor: ["Piel madura"],
   },
   "raiz-de-olivo": {
-    why: "Polifenoles y vitamina E, un antioxidante que ayuda a mantener la elasticidad de la piel.",
+    why: "Polifenoles y vitamina E: una limpieza suave para el día a día.",
     ingredients: [
       { name: "Polifenoles", benefit: "Antioxidantes" },
-      { name: "Vitamina E", benefit: "Elasticidad" },
+      { name: "Vitamina E", benefit: "Antioxidante" },
     ],
-    idealFor: ["Antiedad"],
+    idealFor: ["Piel madura"],
   },
   ginger: {
-    why: "Jengibre, con propiedades antioxidantes y antiinflamatorias.",
+    why: "Jengibre, un ingrediente con carácter para la limpieza de cada día.",
     ingredients: [{ name: "Jengibre", benefit: "Antioxidante" }],
-    idealFor: ["Antioxidante"],
+    idealFor: ["Uso diario"],
+    faqs: [
+      {
+        q: "¿Para qué sirve el jabón de jengibre?",
+        a: "Para lo mismo que cualquier buen jabón: lavar manos y cuerpo. Lo que cambia es el jengibre de su receta, un ingrediente antioxidante, y el carácter que le da. Es un cosmético: no trata problemas de la piel ni sustituye a un producto de farmacia.",
+      },
+      {
+        q: "¿Se puede usar jabón de jengibre en la cara?",
+        a: "Puedes usarlo si tu piel no es sensible. Pruébalo antes en una zona pequeña, evita el contorno de los ojos y aclara bien. Si te molesta, deja de usarlo.",
+      },
+      {
+        q: "¿Cómo se usa?",
+        a: "Humedece el jabón y la piel, haz espuma con las manos y aclara. Entre usos, déjalo secar en una jabonera con drenaje.",
+      },
+    ],
+  },
+  "cesta-mediana": {
+    why: "Diez jabones artesanales variados y algún detalle sorpresa.",
+    ingredients: [],
+    idealFor: [],
+    faqs: [
+      {
+        q: "¿Qué lleva la Cesta Mediana?",
+        a: "Diez jabones artesanales variados y algún detalle sorpresa, montados en una cesta lista para regalar.",
+      },
+      {
+        q: "¿Puedo recogerla en la tienda?",
+        a: "Sí, gratis. Elige «Recogida» al pagar y pasa a por ella por nuestra tienda de San Martín de la Vega (Madrid) cuando recibas el email de confirmación.",
+      },
+    ],
+  },
+  "pack-duo": {
+    why: "Una caja regalo con los panales que tú elijas.",
+    ingredients: [],
+    idealFor: [],
+    faqs: [
+      {
+        q: "¿Cómo elijo los jabones del Pack Dúo?",
+        a: "Después de comprar, escríbenos por WhatsApp al 669 78 85 74 y dinos qué panales quieres. Si nos dejas elegir a nosotras, te preparamos una combinación.",
+      },
+      {
+        q: "¿Viene listo para regalar?",
+        a: "Sí. Te preparamos los jabones en una caja exclusiva.",
+      },
+    ],
   },
   "balsamo-malaura-rojo": BALSAMO,
   "balsamo-malaura-neutro": BALSAMO,
@@ -132,7 +178,7 @@ export const SKIN_NEEDS: { id: string; label: string; slugs: string[] }[] = [
   { id: "luz", label: "Apagada, sin luz", slugs: ["jabon-perla-oriental", "jabon-de-flor-de-azahar"] },
   { id: "exfoliar", label: "Quiero exfoliar", slugs: ["jabon-chispa-vital"] },
   { id: "relax", label: "Quiero relajarme", slugs: ["jabon-flor-silvestre"] },
-  { id: "antiedad", label: "Antiedad", slugs: ["jabon-jardin-secreto", "raiz-de-olivo"] },
+  { id: "madura", label: "Piel madura", slugs: ["jabon-jardin-secreto", "raiz-de-olivo"] },
 ];
 
 /** Panales destacados en la home (los tres primeros son los que más citan las reseñas). */
@@ -153,6 +199,12 @@ export const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encod
   "La flor de malaura jabones, Av. del Alcalde Antonio Chapado 29, San Martín de la Vega"
 )}`;
 
-export function whatsappUrl(text?: string): string {
-  return `https://wa.me/${WHATSAPP_NUMBER}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+/**
+ * Enlace a WhatsApp con el mensaje ya escrito. `from` es la página de la que viene: se añade al
+ * final del mensaje para que en la tienda se sepa que ese cliente llega desde la web (así se
+ * cuenta también a quien no acepta las cookies).
+ */
+export function whatsappUrl(from: string, text = "¡Hola! Tengo una pregunta."): string {
+  const message = `${text}\n\n(Te escribo desde la web: ${from})`;
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }

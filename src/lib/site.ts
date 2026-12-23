@@ -17,7 +17,7 @@ export const siteConfig = {
   shortName: "Malaura",
   url: SITE_URL,
   description:
-    "Jabones artesanales hechos a mano con ingredientes 100% naturales por Laura y María. Cruelty-free, sin parabenos ni sulfatos. Tienda en San Martín de la Vega (Madrid) y envíos a toda España.",
+    "Jabones artesanales hechos a mano por Laura y María. Cruelty-free, sin parabenos ni sulfatos. Tienda en San Martín de la Vega (Madrid) y envíos a toda España.",
   locale: "es_ES",
   // Imagen para redes sociales (Open Graph). 1200x630 recomendado.
   ogImage: "/logo-malaura-banner.png",

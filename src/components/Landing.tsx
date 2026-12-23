@@ -95,6 +95,7 @@ export function LandingLinks({ current }: { current: string }) {
     { href: GIFT_PAGE.path, label: GIFT_PAGE.name },
     { href: "/productos", label: "Todo el catálogo" },
     { href: "/bodas", label: "Detalles para bodas y eventos" },
+    { href: "/comuniones", label: "Detalles de comunión" },
   ].filter((l) => l.href !== current);
 
   return (

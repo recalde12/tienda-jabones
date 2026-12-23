@@ -23,17 +23,17 @@ export const PRODUCT_SEO: Record<string, ProductSeo> = {
   "jabon-artesanal-malaura": {
     title: "Jabón de leche de cabra para piel sensible · Malaura",
     headline: "Jabón artesanal de leche de cabra para pieles sensibles",
-    description: `Jabón artesanal de leche de cabra, rico en vitaminas: nutre sin irritar las pieles más sensibles. ${MADRID}`,
+    description: `Jabón artesanal de leche de cabra, suave y pensado para las pieles más sensibles. Panal de 100 g. ${MADRID}`,
   },
   "jabon-caricia-de-seda": {
     title: "Jabón de avena y miel para piel sensible · Caricia de Seda",
     headline: "Jabón artesanal de avena coloidal y miel pura",
-    description: `Jabón natural de avena coloidal y miel pura: suave, hidratante e ideal para calmar la piel sensible. ${MADRID}`,
+    description: `Jabón natural de avena coloidal y miel pura: suave e hidratante, ideal para la piel sensible. ${MADRID}`,
   },
   "jabon-de-elixir-verde": {
     title: "Jabón de aloe vera natural · Elixir Verde",
     headline: "Jabón artesanal de aloe vera",
-    description: `Jabón de aloe vera natural: hidrata sin dejar sensación grasa y calma rojeces y brotes respetando tu barrera natural. ${MADRID}`,
+    description: `Jabón de aloe vera natural: limpia con suavidad e hidrata sin dejar sensación grasa. ${MADRID}`,
   },
   "jabon-amanecer-citrico": {
     title: "Jabón de limón para piel grasa o mixta · Amanecer Cítrico",
@@ -43,7 +43,7 @@ export const PRODUCT_SEO: Record<string, ProductSeo> = {
   "jabon-flor-de-noche": {
     title: "Jabón de carbón activo y aceite de coco · Flor de Noche",
     headline: "Jabón artesanal de carbón activo con aceite de coco",
-    description: `Jabón de carbón activo que limpia impurezas y poros, con aceite de coco para una suavidad extra. Ideal para piel grasa. ${MADRID}`,
+    description: `Jabón de carbón activo que arrastra las impurezas, con aceite de coco para una suavidad extra. Ideal para piel grasa. ${MADRID}`,
   },
   "jabon-perla-oriental": {
     title: "Jabón de arroz para iluminar la piel · Perla Oriental",
@@ -58,44 +58,44 @@ export const PRODUCT_SEO: Record<string, ProductSeo> = {
   "jabon-chispa-vital": {
     title: "Jabón exfoliante de café y naranja · Chispa Vital",
     headline: "Jabón exfoliante artesanal de café y naranja dulce",
-    description: `Jabón exfoliante con granos de café natural y aceite de naranja dulce: exfolia suavemente y ayuda a tonificar la piel. ${MADRID}`,
+    description: `Jabón exfoliante con granos de café natural y aceite de naranja dulce: exfolia suavemente y deja un aroma cálido. ${MADRID}`,
   },
   "jabon-flor-silvestre": {
-    title: "Jabón de lavanda relajante · Flor Silvestre",
+    title: "Jabón de lavanda artesanal · Flor Silvestre",
     headline: "Jabón artesanal con aceite esencial de lavanda",
-    description: `Jabón con aceite esencial de lavanda que calma cuerpo y mente y ayuda a liberar el estrés del día. ${MADRID}`,
+    description: `Jabón natural con aceite esencial de lavanda: un aroma clásico para la ducha del final del día. ${MADRID}`,
   },
   "jabon-jardin-secreto": {
     title: "Jabón de rosa mosqueta y agua de rosas · Jardín Secreto",
     headline: "Jabón artesanal de rosa mosqueta y agua de rosas",
-    description: `Jabón con rosa mosqueta y agua de rosas que revitaliza la piel y ayuda a mantener su juventud natural. ${MADRID}`,
+    description: `Jabón con rosa mosqueta y agua de rosas que deja la piel suave y con un aroma delicado. Para piel madura. ${MADRID}`,
   },
   "raiz-de-olivo": {
-    title: "Jabón antioxidante de olivo y vitamina E · Raíz de Olivo",
+    title: "Jabón de olivo y vitamina E · Raíz de Olivo",
     headline: "Jabón artesanal con polifenoles y vitamina E",
-    description: `Jabón antioxidante con polifenoles y vitamina E que ayuda a mantener la elasticidad, la luminosidad y la firmeza de la piel. ${MADRID}`,
+    description: `Jabón artesanal con polifenoles y vitamina E: una limpieza suave para el día a día, también para piel madura. ${MADRID}`,
   },
   ginger: {
-    title: "Jabón de jengibre antioxidante · Ginger",
+    title: "Jabón de jengibre: para qué sirve y cómo se usa",
     headline: "Jabón artesanal de jengibre",
-    description: `Jabón de jengibre con propiedades antioxidantes, para una piel con un aspecto más fresco y revitalizado. ${MADRID}`,
+    description: `Para qué sirve el jabón de jengibre, cómo usarlo en cara y cuerpo y cuánto cuesta el nuestro. ${MADRID}`,
   },
 
   // ---------- Cestas y packs ----------
   "cesta-grande": {
-    title: "Cesta de regalo grande de jabones artesanales · Spa en casa",
-    headline: "Cesta de regalo con jabones naturales y discos de bambú",
-    description: `Cesta de regalo para convertir el baño en un pequeño spa: jabones naturales, discos de tela de bambú y más detalles. ${SOAPS_MADRID}`,
+    title: "Cesta spa con jabones y discos de bambú · Cesta Grande",
+    headline: "Cesta spa con jabones naturales y discos de bambú",
+    description: `Cesta spa para regalar: jabones naturales, discos de tela de bambú y más detalles. Envío gratis o recogida en tienda. ${SOAPS_MADRID}`,
   },
   "cesta-mediana": {
-    title: "Cesta de regalo con 10 jabones artesanales · Cesta Mediana",
-    headline: "Cesta de regalo con 10 jabones y detalles sorpresa",
-    description: `Cesta de regalo con 10 jabones artesanales variados y detalles sorpresa para mimar la piel. Perfecta para regalar. ${SOAPS_MADRID}`,
+    title: "Cesta con 10 jabones artesanales · Cesta Mediana",
+    headline: "Cesta con 10 jabones artesanales y detalles sorpresa",
+    description: `Diez jabones artesanales variados y algún detalle sorpresa, en una cesta lista para regalar. ${SOAPS_MADRID}`,
   },
   "equilibrio-puro": {
     title: "Pack de jabón de limón y leche de cabra · Equilibrio Puro",
     headline: "Pack de dos jabones: limón y leche de cabra",
-    description: `Pack de dos jabones artesanales: limón para purificar y leche de cabra para hidratar y nutrir. Un regalo perfecto. ${SOAPS_MADRID}`,
+    description: `Pack de dos jabones artesanales: la frescura del limón y la suavidad de la leche de cabra. Un regalo perfecto. ${SOAPS_MADRID}`,
   },
   "pack-duo": {
     title: "Caja regalo de jabones a elegir · Pack Dúo",
@@ -110,12 +110,12 @@ export const PRODUCT_SEO: Record<string, ProductSeo> = {
   "secreto-de-cleopatra": {
     title: "Pack de jabón de leche de cabra y rosas · Secreto de Cleopatra",
     headline: "Pack de dos jabones: leche de cabra y rosas",
-    description: `Pack de leche de cabra, que nutre y suaviza, y jabón de rosas de aroma envolvente. Un regalo para cuidarse. ${SOAPS_MADRID}`,
+    description: `Pack de dos jabones: uno suave de leche de cabra y otro de rosas, de aroma envolvente. Un regalo para cuidarse. ${SOAPS_MADRID}`,
   },
   "ying-yang": {
-    title: "Pack facial detox e hidratante · Ying Yang",
-    headline: "Pack de dos jabones: detox de poros e hidratación calmante",
-    description: `Pack de dos jabones: primero un detox para liberar los poros y después una hidratación calmante, sin piel tirante. ${SOAPS_MADRID}`,
+    title: "Pack de dos jabones para regalar · Ying Yang",
+    headline: "Pack de dos jabones: limpieza a fondo y suavidad",
+    description: `Pack de dos jabones que se complementan: uno para una limpieza a fondo y otro más suave. ${SOAPS_MADRID}`,
   },
 
   // ---------- Productos especiales ----------

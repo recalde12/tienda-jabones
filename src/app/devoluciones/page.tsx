@@ -42,7 +42,7 @@ export default function DevolucionesPage() {
           Hacemos cada jabón a mano y queremos que te encante. Si algo no es como esperabas, aquí te explicamos cómo
           devolverlo o cambiarlo. Para cualquier duda, escríbenos a{" "}
           <a href={`mailto:${business.email}`} className="text-honey-dark underline underline-offset-4">{business.email}</a> o por{" "}
-          <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="text-honey-dark underline underline-offset-4">
+          <a href={whatsappUrl("Devoluciones", "¡Hola! Tengo una pregunta sobre un envío o una devolución.")} target="_blank" rel="noopener noreferrer" className="text-honey-dark underline underline-offset-4">
             WhatsApp al {WHATSAPP_DISPLAY}
           </a>
           .

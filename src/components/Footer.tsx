@@ -12,6 +12,7 @@ const shopLinks = [
   { href: GIFT_PAGE.path, label: GIFT_PAGE.name },
   ...NEED_PAGES.map((p) => ({ href: p.path, label: p.linkText.charAt(0).toUpperCase() + p.linkText.slice(1) })),
   { href: "/bodas", label: "Bodas y eventos" },
+  { href: "/comuniones", label: "Detalles de comunión" },
 ];
 
 const navLinks = [

@@ -17,8 +17,9 @@ const label = "flex flex-col gap-1.5 text-sm font-bold";
 
 type Status = { state: "idle" | "sending" | "sent" } | { state: "error"; message: string };
 
-export function BodasForm() {
-  const [form, setForm] = useState(EMPTY);
+export function BodasForm({ event = EMPTY.evento }: { event?: string }) {
+  const initial = { ...EMPTY, evento: event };
+  const [form, setForm] = useState(initial);
   const [status, setStatus] = useState<Status>({ state: "idle" });
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setForm({ ...form, [key]: e.target.value });
@@ -68,7 +69,7 @@ export function BodasForm() {
         </p>
         <button
           type="button"
-          onClick={() => { setForm(EMPTY); setStatus({ state: "idle" }); }}
+          onClick={() => { setForm(initial); setStatus({ state: "idle" }); }}
           className="self-start min-h-[48px] px-6 rounded-full border-2 border-espresso font-bold hover:bg-espresso hover:text-cream transition-colors"
         >
           Enviar otra solicitud
@@ -130,7 +131,7 @@ export function BodasForm() {
       {status.state === "error" && (
         <div role="alert" className="sm:col-span-2 rounded-xl bg-[#FBE9E4] text-[#8A2E12] px-4 py-3 text-[15px] leading-relaxed">
           {status.message}{" "}
-          <a href={whatsappUrl(whatsappText())} target="_blank" rel="noopener noreferrer" className="font-bold underline underline-offset-4">
+          <a href={whatsappUrl("Formulario de presupuesto", whatsappText())} target="_blank" rel="noopener noreferrer" className="font-bold underline underline-offset-4">
             Enviar por WhatsApp
           </a>
         </div>
