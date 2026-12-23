@@ -54,7 +54,7 @@ export function contactMetadata(body: any, isPickup: boolean): Record<string, st
   const address = clean(body?.address, 250);
   const city = clean(body?.city, 100);
   const postalCode = clean(body?.postalCode, 12);
-  if (!address || !city || !postalCode) return null;
+  if (!address || !city || !/^\d{5}$/.test(postalCode)) return null; // solo enviamos a España
   return { customer_name: name, customer_email: email, shipping_address: `${address}, ${postalCode}, ${city}` };
 }
 

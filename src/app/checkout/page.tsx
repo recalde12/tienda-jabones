@@ -188,17 +188,34 @@ function CheckoutForm({
 
       {/* --- DATOS DEL CLIENTE --- */}
       <div>
-        <h3 className="text-lg font-semibold mb-3">Datos de Contacto</h3>
+        <h3 className="text-lg font-semibold">{deliveryMethod === 'shipping' ? 'Datos de contacto y envío' : 'Datos de contacto'}</h3>
+        <p className="text-sm text-stone-600 mb-3">Todos los campos son obligatorios.</p>
         <div className="space-y-3">
-          <input type="text" name="name" placeholder="Nombre Completo" onChange={handleShippingChange} className="w-full p-3 border rounded-md focus:ring-2 focus:ring-green-500 outline-none" required />
-          <input type="email" name="email" placeholder="Email" onChange={handleShippingChange} className="w-full p-3 border rounded-md focus:ring-2 focus:ring-green-500 outline-none" required />
+          <label className={labelClass}>
+            Nombre completo
+            <input type="text" name="name" autoComplete="name" onChange={handleShippingChange} className={inputClass} required />
+          </label>
+          <label className={labelClass}>
+            Email
+            <input type="email" name="email" autoComplete="email" onChange={handleShippingChange} className={inputClass} required aria-describedby="email-help" />
+          </label>
+          <p id="email-help" className="text-xs text-stone-600">Aquí te llegará la confirmación del pedido. Revisa que esté bien escrito.</p>
 
           {deliveryMethod === 'shipping' && (
             <div className="space-y-3">
-              <input type="text" name="address" placeholder="Dirección y Número" onChange={handleShippingChange} className="w-full p-3 border rounded-md focus:ring-2 focus:ring-green-500 outline-none" required />
+              <label className={labelClass}>
+                Dirección (calle, número, piso)
+                <input type="text" name="address" autoComplete="street-address" onChange={handleShippingChange} className={inputClass} required />
+              </label>
               <div className="flex gap-3">
-                <input type="text" name="postalCode" placeholder="C.P." onChange={handleShippingChange} className="w-1/3 p-3 border rounded-md focus:ring-2 focus:ring-green-500 outline-none" required />
-                <input type="text" name="city" placeholder="Ciudad / Provincia" onChange={handleShippingChange} className="w-2/3 p-3 border rounded-md focus:ring-2 focus:ring-green-500 outline-none" required />
+                <label className={`${labelClass} w-1/3`}>
+                  C. postal
+                  <input type="text" name="postalCode" autoComplete="postal-code" inputMode="numeric" maxLength={5} pattern="[0-9]{5}" title="El código postal tiene 5 números" onChange={handleShippingChange} className={inputClass} required />
+                </label>
+                <label className={`${labelClass} w-2/3`}>
+                  Ciudad / Provincia
+                  <input type="text" name="city" autoComplete="address-level2" onChange={handleShippingChange} className={inputClass} required />
+                </label>
               </div>
             </div>
           )}
@@ -241,6 +258,9 @@ function CheckoutForm({
     </form>
   );
 }
+
+const labelClass = "block text-sm font-medium text-stone-700";
+const inputClass = "mt-1 w-full p-3 border rounded-md text-base font-normal focus:ring-2 focus:ring-green-500 outline-none";
 
 // --- Componente principal ---
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
