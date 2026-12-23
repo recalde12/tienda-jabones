@@ -39,6 +39,7 @@ function CheckoutForm({
   const [shippingInfo, setShippingInfo] = useState({
     name: '',
     email: '',
+    phone: '',
     address: '',
     city: '',
     postalCode: ''
@@ -55,8 +56,8 @@ function CheckoutForm({
     e.preventDefault();
     if (!stripe || !elements) return;
 
-    if (!shippingInfo.name || !shippingInfo.email) {
-      setMessage("Por favor, introduce nombre y email.");
+    if (!shippingInfo.name || !shippingInfo.email || !shippingInfo.phone) {
+      setMessage("Por favor, introduce nombre, email y teléfono.");
       return;
     }
 
@@ -200,6 +201,11 @@ function CheckoutForm({
             <input type="email" name="email" autoComplete="email" onChange={handleShippingChange} className={inputClass} required aria-describedby="email-help" />
           </label>
           <p id="email-help" className="text-xs text-stone-600">Aquí te llegará la confirmación del pedido. Revisa que esté bien escrito.</p>
+          <label className={labelClass}>
+            Teléfono
+            <input type="tel" name="phone" autoComplete="tel" maxLength={20} pattern="[+]?[0-9 ]{9,19}" title="Escribe un teléfono de al menos 9 números" onChange={handleShippingChange} className={inputClass} required aria-describedby="phone-help" />
+          </label>
+          <p id="phone-help" className="text-xs text-stone-600">Solo lo usamos para la entrega y para avisarte si hay algún problema con tu pedido.</p>
 
           {deliveryMethod === 'shipping' && (
             <div className="space-y-3">

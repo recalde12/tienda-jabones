@@ -34,7 +34,7 @@ const treatments = [
   },
   {
     title: "Pedidos y pagos",
-    data: "Nombre, email, dirección de envío (o recogida en tienda), productos, importes y código de descuento usado. El pago lo procesa Stripe: los datos de tu tarjeta van directamente a Stripe y nosotras no los vemos ni los guardamos.",
+    data: "Nombre, email, teléfono, dirección de envío (o recogida en tienda), productos, importes y código de descuento usado. El pago lo procesa Stripe: los datos de tu tarjeta van directamente a Stripe y nosotras no los vemos ni los guardamos.",
     purpose: "Preparar y entregar tu pedido, enviarte los emails de confirmación, atender cambios y devoluciones, y cumplir con la facturación y la contabilidad.",
     basis: "La ejecución del contrato de compra (art. 6.1.b RGPD) y el cumplimiento de obligaciones legales fiscales y contables (art. 6.1.c RGPD).",
   },

@@ -19,7 +19,7 @@ export async function POST(request: Request) {
 
     const metadata = contactMetadata(body, pi.metadata.delivery_method === "Recogida en Tienda");
     if (!metadata) {
-      return NextResponse.json({ error: "Revisa tu nombre, tu email y la dirección de envío." }, { status: 400 });
+      return NextResponse.json({ error: "Revisa tu nombre, tu email, tu teléfono y la dirección de envío." }, { status: 400 });
     }
 
     await stripe.paymentIntents.update(pi.id, { metadata });

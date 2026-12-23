@@ -42,20 +42,24 @@ export function linesFromMetadata(metadata: Stripe.Metadata): OrderLine[] {
   });
 }
 
-/** Datos de contacto del formulario de pago, comprobados. Devuelve null si falta algo. */
+/**
+ * Datos de contacto del formulario de pago, comprobados. Devuelve null si falta algo.
+ * El teléfono va al final de la dirección: la tabla orders no tiene una columna para él.
+ */
 export function contactMetadata(body: any, isPickup: boolean): Record<string, string> | null {
   const name = clean(body?.name, 120);
   const email = clean(body?.email, 160);
-  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+  const phone = clean(body?.phone, 20).replace(/[\s().-]/g, "");
+  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\+?\d{9,15}$/.test(phone)) return null;
 
   if (isPickup) {
-    return { customer_name: name, customer_email: email, shipping_address: `RECOGIDA EN TIENDA - Cliente: ${name}` };
+    return { customer_name: name, customer_email: email, shipping_address: `RECOGIDA EN TIENDA - Cliente: ${name} - Tel. ${phone}` };
   }
   const address = clean(body?.address, 250);
   const city = clean(body?.city, 100);
   const postalCode = clean(body?.postalCode, 12);
   if (!address || !city || !/^\d{5}$/.test(postalCode)) return null; // solo enviamos a España
-  return { customer_name: name, customer_email: email, shipping_address: `${address}, ${postalCode}, ${city}` };
+  return { customer_name: name, customer_email: email, shipping_address: `${address}, ${postalCode}, ${city} - Tel. ${phone}` };
 }
 
 async function findOrderId(supabase: SupabaseClient, paymentIntentId: string): Promise<number | null> {
