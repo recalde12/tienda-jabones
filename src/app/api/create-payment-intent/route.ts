@@ -10,6 +10,7 @@ import {
   type DeliveryMethod,
 } from '@/lib/pricing';
 import { getSessionUserId } from '@/lib/session';
+import { linesToMetadata } from '@/lib/orders';
 
 // Inicializamos Stripe con la clave secreta
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -29,17 +30,18 @@ export async function POST(request: Request) {
     const deliveryMethod: DeliveryMethod = body.deliveryMethod === 'pickup' ? 'pickup' : 'shipping';
 
     // --- 1. Subtotal con los precios REALES de la BD (no los del navegador) ---
-    const { subtotal, unitPrices } = await priceCart(supabase, body.items ?? body.cart);
+    const items = body.items ?? body.cart;
+    const { subtotal, unitPrices } = await priceCart(supabase, items);
 
     // --- 2. Descuento (validado en el servidor) ---
     let discountAmount = 0;
     let appliedCode: string | null = null;
     let discountMessage: string | null = null;
-    let userId: string | null = null;
+    // Cuenta del cliente, si ha iniciado sesión (se puede comprar sin cuenta). Sirve para su historial de
+    // pedidos y para el límite de usos por cliente de los códigos.
+    const userId = await getSessionUserId();
 
     if (body.discountCode) {
-      // El cliente (cuenta) para el límite de usos por cliente; el webhook registra el uso con él.
-      userId = await getSessionUserId();
       const discount = await resolveDiscount(supabase, body.discountCode, subtotal, userId);
       if (discount.valid) {
         discountAmount = discount.amount;
@@ -65,7 +67,9 @@ export async function POST(request: Request) {
         discount_code: appliedCode || 'ninguno',
         discount_amount: discountAmount.toString(),
         subtotal: subtotal.toString(),
-        ...(appliedCode && userId ? { user_id: userId } : {}),
+        ...(userId ? { user_id: userId } : {}),
+        // Productos del pedido: con ellos se guarda en la BD al confirmarse el pago (lib/orders.ts)
+        ...linesToMetadata(items, unitPrices),
       }
     });
 

@@ -113,7 +113,7 @@ export function evaluateDiscount(
 /**
  * Busca el código y lo evalúa para este cliente, incluido el límite de usos por cliente.
  * Con `preview` (vista previa del carrito) y sin sesión, el límite por cliente no se
- * comprueba todavía: se comprueba siempre al pagar, donde la sesión es obligatoria.
+ * comprueba todavía: se comprueba siempre al pagar, donde estos códigos exigen iniciar sesión.
  */
 export async function resolveDiscount(
   supabase: SupabaseClient,

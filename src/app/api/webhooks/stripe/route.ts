@@ -3,6 +3,7 @@ import Stripe from 'stripe';
 import { Resend } from 'resend';
 import { headers } from 'next/headers';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { linesFromMetadata, saveOrder } from '@/lib/orders';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2024-06-20',
@@ -13,6 +14,10 @@ const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET!;
 
 const ownerEmail = 'laflordemalaura@gmail.com'; // <--- PON AQUÍ TU EMAIL REAL
 const senderEmail = 'Pedidos Malaura <pedidos@laflordemalaura.com>'; // O tu dominio verificado
+
+// Los datos del cliente van dentro del HTML de los emails
+const esc = (value: unknown) =>
+  String(value ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 // Función de espera (para dar tiempo a que se guarde el pedido en la BD)
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -95,8 +100,16 @@ export async function POST(request: Request) {
       console.error('❌ Error contando el uso del código de descuento:', error);
     }
 
-    // 1. ESPERAR: Damos 3 segundos para asegurar que el frontend guardó el pedido en Supabase
+    // 1. GUARDAR EL PEDIDO. Lo normal es que ya lo haya guardado la página de pago: le damos 3 segundos y,
+    // si no está (pestaña cerrada, fallo de conexión…), lo guardamos aquí.
     await sleep(3000);
+    try {
+      await saveOrder(supabaseAdmin, await stripe.paymentIntents.retrieve(paymentIntent.id));
+    } catch (error) {
+      console.error('❌ Error guardando el pedido:', error);
+      // Con un error, Stripe vuelve a enviar el aviso más tarde y se reintenta
+      return new NextResponse('No se pudo guardar el pedido', { status: 500 });
+    }
 
     try {
       // 2. BUSCAR EL PEDIDO ACTUAL EN SUPABASE
@@ -106,6 +119,7 @@ export async function POST(request: Request) {
         .select(`
           *,
           order_items (
+            product_id,
             quantity,
             price_per_unit,
             products (name)
@@ -137,11 +151,17 @@ export async function POST(request: Request) {
       else if (orderNumber >= 15) nivel = "Plata";
 
       // 4. PREPARAR LISTA DE PRODUCTOS (HTML)
+      // Color y acabado elegidos: van en el pago (la tabla order_items no los guarda)
+      const variants = linesFromMetadata(paymentIntent.metadata)
+        .filter((l) => l.variant)
+        .map((l) => ({ ...l, name: currentOrder.order_items.find((i: any) => i.product_id === l.id)?.products.name }));
       const productsHtml = currentOrder.order_items.map((item: any) => `
         <li style="margin-bottom: 5px;">
           <strong>${item.products.name}</strong> - Cantidad: ${item.quantity} 
           (${item.price_per_unit}€/ud)
         </li>
+      `).join('') + variants.map((v) => `
+        <li style="margin-bottom: 5px;">Opción elegida: ${v.quantity} × ${esc(v.name)} en ${esc(v.variant)}</li>
       `).join('');
 
       // ---------------------------------------------------------
@@ -164,9 +184,10 @@ export async function POST(request: Request) {
           ` : ''}
           
           <h3>Detalles del Cliente</h3>
-          <p><strong>Nombre:</strong> ${currentOrder.customer_name}</p>
-          <p><strong>Email:</strong> ${currentOrder.customer_email}</p>
-          <p><strong>Dirección:</strong> ${currentOrder.shipping_address}</p>
+          <p><strong>Nombre:</strong> ${esc(currentOrder.customer_name)}</p>
+          <p><strong>Email:</strong> ${esc(currentOrder.customer_email)}</p>
+          <p><strong>Dirección:</strong> ${esc(currentOrder.shipping_address)}</p>
+          <p><strong>Cuenta:</strong> ${currentOrder.user_id ? 'Cliente registrado' : 'Compra sin cuenta'}</p>
           <p><strong>Historial:</strong> Pedido número ${orderNumber} (Nivel ${nivel})</p>
 
           <h3>Productos</h3>
@@ -188,7 +209,7 @@ export async function POST(request: Request) {
       // ---------------------------------------------------------
       const customerHtml = `
         <div style="font-family: sans-serif; color: #333;">
-          <h1 style="color: #8D7B68;">¡Gracias por tu pedido, ${currentOrder.customer_name}!</h1>
+          <h1 style="color: #8D7B68;">¡Gracias por tu pedido, ${esc(currentOrder.customer_name)}!</h1>
           <p>Hemos recibido tu pedido correctamente y ya estamos preparándolo con mucho cariño.</p>
           
           <div style="background-color: #FBF9F6; padding: 20px; border-radius: 8px; margin: 20px 0;">

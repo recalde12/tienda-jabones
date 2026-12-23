@@ -22,15 +22,16 @@ type Pricing = {
 function CheckoutForm({
   deliveryMethod,
   pricing,
+  clientSecret,
 }: {
   deliveryMethod: 'shipping' | 'pickup';
   pricing: Pricing;
+  clientSecret: string;
 }) {
   const stripe = useStripe();
   const elements = useElements();
   const router = useRouter();
   const { cart } = useCart();
-  const supabase = createClientComponentClient();
 
   const [message, setMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -68,9 +69,25 @@ function CheckoutForm({
 
     setIsLoading(true);
 
-    const direccionGuardada = deliveryMethod === 'shipping'
-      ? `${shippingInfo.address}, ${shippingInfo.postalCode}, ${shippingInfo.city}`
-      : `RECOGIDA EN TIENDA - Cliente: ${shippingInfo.name}`;
+    // Los datos de contacto se guardan en el pago ANTES de cobrar: así el servidor siempre puede guardar
+    // el pedido, aunque el cliente cierre la página
+    try {
+      const res = await fetch('/api/checkout/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clientSecret, ...shippingInfo }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setMessage(data.error || "No se pudo preparar el pago. Inténtalo de nuevo.");
+        setIsLoading(false);
+        return;
+      }
+    } catch {
+      setMessage("No se pudo preparar el pago. Revisa tu conexión e inténtalo de nuevo.");
+      setIsLoading(false);
+      return;
+    }
 
     const { error, paymentIntent } = await stripe.confirmPayment({
       elements,
@@ -99,57 +116,28 @@ function CheckoutForm({
     }
 
     if (paymentIntent && paymentIntent.status === 'succeeded') {
-      try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) throw new Error("Usuario no autenticado.");
+      // Guarda el pedido en el servidor. Si falla, lo guarda el webhook de Stripe: el pago ya está hecho,
+      // así que nunca se muestra un error al cliente
+      await fetch('/api/checkout/complete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clientSecret }),
+        keepalive: true,
+      }).catch(() => {});
 
-        const { data: orderData, error: orderError } = await supabase
-          .from('orders')
-          .insert({
-            user_id: user.id,
-            customer_name: shippingInfo.name,
-            customer_email: shippingInfo.email,
-            shipping_address: direccionGuardada,
-            total_amount: precioFinal,
-            stripe_payment_intent_id: paymentIntent.id,
-            status: 'paid',
-          })
-          .select()
-          .single();
+      // Analítica: compra completada (activador «Compra» de Tag Manager). Solo llega a Google
+      // Analytics si el cliente aceptó las cookies de análisis; nunca debe frenar el pedido.
+      trackEcommerce('purchase', {
+        transaction_id: paymentIntent.id,
+        value: precioFinal,
+        shipping: precioEnvio,
+        ...(pricing.discountCode ? { coupon: pricing.discountCode } : {}),
+        items: cart.map((item) => toItem({ ...item, price: pricing.unitPrices[item.id] ?? item.price }, item.quantity)),
+      });
 
-        if (orderError) throw orderError;
-        if (!orderData) throw new Error("No se pudo crear el pedido en la base de datos.");
-
-        const orderItems = cart.map(item => ({
-          order_id: orderData.id,
-          product_id: item.id,
-          quantity: item.quantity,
-          price_per_unit: pricing.unitPrices[item.id] ?? item.price,
-        }));
-
-        const { error: itemsError } = await supabase
-          .from('order_items')
-          .insert(orderItems);
-
-        if (itemsError) throw itemsError;
-
-        // Analítica: compra completada (activador «Compra» de Tag Manager). Solo llega a Google
-        // Analytics si el cliente aceptó las cookies de análisis; nunca debe frenar el pedido.
-        trackEcommerce('purchase', {
-          transaction_id: paymentIntent.id,
-          value: precioFinal,
-          shipping: precioEnvio,
-          ...(pricing.discountCode ? { coupon: pricing.discountCode } : {}),
-          items: cart.map((item) => toItem({ ...item, price: pricing.unitPrices[item.id] ?? item.price }, item.quantity)),
-        });
-
-        // El uso del código de descuento lo cuenta el webhook de Stripe al confirmarse el pago.
-        router.push(`/success?payment_intent=${paymentIntent.id}`);
-
-      } catch (dbError: any) {
-        console.error("Error guardando en Supabase:", dbError);
-        setMessage(`Pago exitoso, pero error guardando pedido: ${dbError.message}. Contáctanos.`);
-      }
+      // El uso del código de descuento lo cuenta el webhook de Stripe al confirmarse el pago.
+      router.push(`/success?payment_intent=${paymentIntent.id}`);
+      return;
     } else {
       setMessage("El pago no se ha completado inmediatamente. Revisa tu banco.");
     }
@@ -266,15 +254,20 @@ function CheckoutPageInner() {
   const searchParams = useSearchParams();
   const supabase = createClientComponentClient();
   const [isUserChecked, setIsUserChecked] = useState(false);
+  const [isGuest, setIsGuest] = useState(false);
   const [deliveryMethod, setDeliveryMethod] = useState<'shipping' | 'pickup'>('shipping');
 
   const discountCode = searchParams.get('code');
   const checkoutTracked = useRef(false); // Cambiar de envío a recogida recalcula el precio: se mide una vez
 
   useEffect(() => {
+    // Si cambia algo (p. ej. de envío a recogida) antes de que llegue la respuesta, esa respuesta se
+    // descarta: solo vale el pago de la última petición
+    let stale = false;
     async function initCheckout() {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) { router.push('/login'); return; }
+      if (stale) return;
+      setIsGuest(!session); // No hace falta cuenta para comprar
       if (cart.length === 0) { router.push('/productos'); return; }
 
       setIsUserChecked(true);
@@ -292,6 +285,7 @@ function CheckoutPageInner() {
           }),
         });
         const data = await res.json();
+        if (stale) return;
         if (!res.ok) {
           setLoadError(data?.error || "No se pudo preparar el pago. Inténtalo de nuevo.");
           return;
@@ -307,12 +301,14 @@ function CheckoutPageInner() {
           });
         }
       } catch (error) {
+        if (stale) return;
         console.error("Error iniciando pago:", error);
         setLoadError("No se pudo preparar el pago. Revisa tu conexión e inténtalo de nuevo.");
       }
     }
 
     initCheckout();
+    return () => { stale = true; };
   }, [cart, router, supabase, deliveryMethod, discountCode]);
 
   const options = {
@@ -348,6 +344,12 @@ function CheckoutPageInner() {
             </div>
           )}
         </div>
+
+        {isGuest && (
+          <p className="mx-6 mt-6 rounded-lg bg-stone-50 border border-stone-200 px-4 py-3 text-sm text-stone-600">
+            Compras sin cuenta: te enviaremos la confirmación por email. Si compras con tu cuenta, el pedido suma para el Club Malaura.
+          </p>
+        )}
 
         {/* Selector método de envío */}
         <div className="p-6 pb-0">
@@ -385,10 +387,12 @@ function CheckoutPageInner() {
               ⚠️ {loadError}
             </div>
           ) : clientSecret && pricing ? (
-            <Elements options={options} stripe={stripePromise}>
+            // key: Stripe no deja cambiar el clientSecret de un formulario ya montado; con otro pago, se monta de nuevo
+            <Elements key={clientSecret} options={options} stripe={stripePromise}>
               <CheckoutForm
                 deliveryMethod={deliveryMethod}
                 pricing={pricing}
+                clientSecret={clientSecret}
               />
             </Elements>
           ) : (

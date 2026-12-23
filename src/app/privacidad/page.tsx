@@ -29,7 +29,7 @@ const treatments = [
   {
     title: "Tu cuenta de cliente",
     data: "Email y contraseña (la contraseña se guarda cifrada y no podemos verla). Si entras con Google, Google nos facilita tu nombre, tu email y tu foto. En tu perfil puedes añadir nombre, apellidos, dirección, teléfono y una foto.",
-    purpose: "Crear y gestionar tu cuenta, que puedas comprar y ver tus pedidos.",
+    purpose: "Crear y gestionar tu cuenta y que puedas ver tus pedidos. No necesitas cuenta para comprar.",
     basis: "La ejecución del contrato que aceptas al registrarte (art. 6.1.b RGPD).",
   },
   {
