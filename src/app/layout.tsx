@@ -11,7 +11,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CookieBanner } from "@/components/CookieBanner";
 import { CartProvider } from "@/context/CartContext";
-import { siteConfig, SITE_URL } from "@/lib/site";
+import { IS_STAGING, siteConfig, SITE_URL } from "@/lib/site";
 import { LocalBusinessJsonLd } from "@/components/JsonLd";
 
 const lato = Lato({ subsets: ["latin"], weight: ["300", "400", "700"], variable: "--font-lato" });
@@ -70,12 +70,13 @@ export const metadata: Metadata = {
     description: siteConfig.description,
     images: [siteConfig.ogImage],
   },
+  // La preproducción (*.vercel.app) no se indexa: sería una copia de la web real
   robots: {
-    index: true,
-    follow: true,
+    index: !IS_STAGING,
+    follow: !IS_STAGING,
     googleBot: {
-      index: true,
-      follow: true,
+      index: !IS_STAGING,
+      follow: !IS_STAGING,
       "max-image-preview": "large",
       "max-snippet": -1,
       "max-video-preview": -1,

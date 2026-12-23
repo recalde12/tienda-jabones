@@ -12,6 +12,13 @@ export const SITE_URL = (
   "http://localhost:3000"
 ).replace(/\/$/, "");
 
+/**
+ * Copias de la web en *.vercel.app (preproducción y pruebas): no deben salir en Google, porque
+ * competirían con la web real. Producción necesita NEXT_PUBLIC_SITE_URL con el dominio propio: si se
+ * borrara en Vercel, SITE_URL pasaría a ser *.vercel.app y la web real dejaría de indexarse.
+ */
+export const IS_STAGING = new URL(SITE_URL).hostname.endsWith(".vercel.app");
+
 export const siteConfig = {
   name: "La Flor de Malaura",
   shortName: "Malaura",
