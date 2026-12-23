@@ -40,7 +40,7 @@ export function Footer() {
             <Link href="/" className="inline-flex flex-col leading-tight">
               <span className="text-xs font-light tracking-[0.3em] text-latte uppercase">
                 La Flor de
-              </span>
+              </span>{" "}
               <span className="text-2xl font-bold font-serif italic text-cream">
                 Malaura
               </span>
