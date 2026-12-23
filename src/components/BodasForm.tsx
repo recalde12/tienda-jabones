@@ -5,6 +5,7 @@
 "use client";
 
 import { useState } from "react";
+import { track } from "@/lib/analytics";
 import { whatsappUrl } from "@/lib/editorial";
 
 const EVENTS = ["Bautizo", "Comunión", "Boda", "Cumpleaños", "Empresa", "Evento deportivo", "Otro"];
@@ -39,6 +40,13 @@ export function BodasForm({ event = EMPTY.evento }: { event?: string }) {
     ].filter(Boolean).join("\n");
   };
 
+  // Es un botón y no un enlace: Analytics guarda la dirección de los enlaces externos pulsados, y esta
+  // lleva el nombre y los datos de la persona
+  const openWhatsapp = () => {
+    track("whatsapp_click", { origen: window.location.pathname });
+    window.open(whatsappUrl("Formulario de presupuesto", whatsappText()), "_blank", "noopener,noreferrer");
+  };
+
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus({ state: "sending" });
@@ -54,6 +62,8 @@ export function BodasForm({ event = EMPTY.evento }: { event?: string }) {
         return;
       }
       setStatus({ state: "sent" });
+      // Analítica: solo el tipo de evento, ningún dato de la persona
+      track("generate_lead", { tipo_evento: form.evento, origen: window.location.pathname });
     } catch {
       setStatus({ state: "error", message: "No hemos podido enviar tu solicitud. Revisa tu conexión e inténtalo de nuevo." });
     }
@@ -131,9 +141,9 @@ export function BodasForm({ event = EMPTY.evento }: { event?: string }) {
       {status.state === "error" && (
         <div role="alert" className="sm:col-span-2 rounded-xl bg-[#FBE9E4] text-[#8A2E12] px-4 py-3 text-[15px] leading-relaxed">
           {status.message}{" "}
-          <a href={whatsappUrl("Formulario de presupuesto", whatsappText())} target="_blank" rel="noopener noreferrer" className="font-bold underline underline-offset-4">
+          <button type="button" onClick={openWhatsapp} className="font-bold underline underline-offset-4">
             Enviar por WhatsApp
-          </a>
+          </button>
         </div>
       )}
 

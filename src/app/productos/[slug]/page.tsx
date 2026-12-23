@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/AddToCart";
+import { TrackProductView } from "@/components/Analytics";
 import { Faq } from "@/components/Faq";
 import { ProductCard } from "@/components/ProductCard";
 import { InfoTabs, type InfoTab } from "@/components/InfoTabs";
@@ -112,6 +113,7 @@ export default async function ProductPage({ params }: Props) {
   return (
     <div className="min-h-screen">
       <ProductJsonLd product={product} />
+      <TrackProductView product={{ id: product.id, name: product.name, price: product.price, category: product.category }} />
       <BreadcrumbJsonLd
         items={[
           { name: "Inicio", path: "/" },

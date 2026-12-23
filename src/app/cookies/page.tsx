@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 // Fecha de la última revisión de este texto (actualízala si lo cambias)
-const LAST_UPDATED = "23 de octubre de 2026";
+const LAST_UPDATED = "23 de diciembre de 2026";
 
 const h2 = "font-serif text-2xl sm:text-3xl font-semibold text-espresso mt-12 mb-4";
 const p = "text-[17px] leading-[1.75] text-cocoa mb-4";
@@ -90,7 +90,8 @@ export default function CookiesPage() {
 
         <h2 className={h2}>3. Cookies de análisis (solo si las aceptas)</h2>
         <p className={p}>
-          Nos ayudan a saber cuántas personas visitan la web y qué páginas usan más, para mejorarla. Solo se instalan si pulsas
+          Nos ayudan a saber cuántas personas visitan la web, qué páginas y productos ven, y si compran, piden presupuesto o nos
+          escriben por WhatsApp, para mejorarla. Google Analytics guarda estos datos 14 meses. Solo se instalan si pulsas
           «Aceptar» en el aviso de cookies. Las gestionamos con Google Tag Manager, que no instala cookies por sí mismo y no
           activa ninguna herramienta de análisis hasta que das tu consentimiento.
         </p>

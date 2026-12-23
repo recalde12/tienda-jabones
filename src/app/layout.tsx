@@ -11,6 +11,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CookieBanner } from "@/components/CookieBanner";
 import { CartProvider } from "@/context/CartContext";
+import { TrackWhatsApp } from "@/components/Analytics";
 import { IS_STAGING, siteConfig, SITE_URL } from "@/lib/site";
 import { LocalBusinessJsonLd } from "@/components/JsonLd";
 
@@ -19,7 +20,8 @@ const playfair = Playfair_Display({ subsets: ["latin"], weight: ["400", "600", "
 
 // Google Tag Manager. Solo se carga en producción para no contar visitas de desarrollo.
 const GTM_ID = "GTM-PDK2HZTK";
-const gtmEnabled = process.env.NODE_ENV === "production";
+// Sin Analytics en preproducción: sus visitas se mezclarían con las de los clientes
+const gtmEnabled = process.env.NODE_ENV === "production" && !IS_STAGING;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -132,6 +134,7 @@ export default async function RootLayout({
           <main>{children}</main>
           <Footer />
           <CookieBanner />
+          <TrackWhatsApp />
         </CartProvider>
       </body>
     </html>

@@ -7,6 +7,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { CONSENT_GRANTED_EVENT, CONSENT_KEY } from "@/lib/consent";
 
 declare global {
   interface Window {
@@ -14,7 +15,6 @@ declare global {
   }
 }
 
-const CONSENT_KEY = "cookie-consent"; // 'granted' | 'denied'
 const OPEN_EVENT = "cookie-settings:open";
 
 /** Borra las cookies de Google Analytics ya guardadas (al rechazar o retirar el consentimiento). */
@@ -75,6 +75,7 @@ export function CookieBanner() {
     } catch {
       /* noop */
     }
+    if (granted) window.dispatchEvent(new Event(CONSENT_GRANTED_EVENT));
     setVisible(false);
   };
 

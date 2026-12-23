@@ -6,6 +6,7 @@
 
 import { useState } from "react";
 import { useCart } from "@/context/CartContext";
+import { toItem, trackEcommerce } from "@/lib/analytics";
 import { formatPrice, type Product } from "@/lib/products";
 
 export function AddToCart({
@@ -47,7 +48,10 @@ export function AddToCart({
     // Todo OK: Resetear errores y añadir
     setErrorColor(false);
     setErrorFinish(false);
-    addToCart(product, selectedColor, selectedFinish, withQuantity ? quantity : 1);
+    const units = withQuantity ? quantity : 1;
+    addToCart(product, selectedColor, selectedFinish, units);
+    const variant = [selectedColor, selectedFinish].filter(Boolean).join(" / ");
+    trackEcommerce("add_to_cart", { value: Number(product.price) * units, items: [toItem(product, units, variant)] });
 
     // Confirmación visual breve
     setAdded(true);

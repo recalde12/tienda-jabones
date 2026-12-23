@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { useCart } from '@/context/CartContext';
+import { toItem, trackEcommerce } from '@/lib/analytics';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { createClientComponentClient } from '@supabase/auth-helpers-nextjs';
 
@@ -134,28 +135,13 @@ function CheckoutForm({
 
         // Analítica: compra completada (activador «Compra» de Tag Manager). Solo llega a Google
         // Analytics si el cliente aceptó las cookies de análisis; nunca debe frenar el pedido.
-        try {
-          window.dataLayer = window.dataLayer || [];
-          window.dataLayer.push({ ecommerce: null });
-          window.dataLayer.push({
-            event: 'purchase',
-            ecommerce: {
-              transaction_id: paymentIntent.id,
-              value: precioFinal,
-              shipping: precioEnvio,
-              currency: 'EUR',
-              ...(pricing.discountCode ? { coupon: pricing.discountCode } : {}),
-              items: cart.map((item) => ({
-                item_id: String(item.id),
-                item_name: item.name,
-                price: pricing.unitPrices[item.id] ?? item.price,
-                quantity: item.quantity,
-              })),
-            },
-          });
-        } catch {
-          /* noop */
-        }
+        trackEcommerce('purchase', {
+          transaction_id: paymentIntent.id,
+          value: precioFinal,
+          shipping: precioEnvio,
+          ...(pricing.discountCode ? { coupon: pricing.discountCode } : {}),
+          items: cart.map((item) => toItem({ ...item, price: pricing.unitPrices[item.id] ?? item.price }, item.quantity)),
+        });
 
         // El uso del código de descuento lo cuenta el webhook de Stripe al confirmarse el pago.
         router.push(`/success?payment_intent=${paymentIntent.id}`);
@@ -283,6 +269,7 @@ function CheckoutPageInner() {
   const [deliveryMethod, setDeliveryMethod] = useState<'shipping' | 'pickup'>('shipping');
 
   const discountCode = searchParams.get('code');
+  const checkoutTracked = useRef(false); // Cambiar de envío a recogida recalcula el precio: se mide una vez
 
   useEffect(() => {
     async function initCheckout() {
@@ -311,6 +298,14 @@ function CheckoutPageInner() {
         }
         setPricing(data);
         setClientSecret(data.clientSecret);
+        if (!checkoutTracked.current) {
+          checkoutTracked.current = true;
+          trackEcommerce('begin_checkout', {
+            value: data.subtotal - data.discountAmount,
+            ...(data.discountCode ? { coupon: data.discountCode } : {}),
+            items: cart.map((item) => toItem({ ...item, price: data.unitPrices[item.id] ?? item.price }, item.quantity)),
+          });
+        }
       } catch (error) {
         console.error("Error iniciando pago:", error);
         setLoadError("No se pudo preparar el pago. Revisa tu conexión e inténtalo de nuevo.");
